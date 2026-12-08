@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EEE7DF">
+<title>FW26 Seasonal Study</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FW26 Study">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* layout: one phone-width column — header w/ pearl cup, tabs, series chips, then one big card per screen */
+:root{
+  --bg:#EEE7DF; --bg-2:#E5DCD1; --card:#FBF8F4; --ink:#2E2420; --ink-soft:#7A6A5F; --line:#DDD1C3;
+  --choc:#6B4430; --caramel:#B8721F; --cloud:#7E6DAB; --pear:#6F8A36; --prep:#56656E;
+  --good:#3F8248; --bad:#BD4B3A; --good-bg:#E3EFDF; --bad-bg:#F6E0DA;
+  --shadow:rgba(60,38,25,.13);
+  --display:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1D1714; --bg-2:#29211C; --card:#2B231E; --ink:#F1E8DF; --ink-soft:#B3A193; --line:#40342C;
+  --choc:#D3A588; --caramel:#E6A95C; --cloud:#B6A7E0; --pear:#AAC56E; --prep:#A3B2BA;
+  --good:#7DC387; --bad:#EE8B79; --good-bg:#24372A; --bad-bg:#43271F; --shadow:rgba(0,0,0,.4); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1D1714; --bg-2:#29211C; --card:#2B231E; --ink:#F1E8DF; --ink-soft:#B3A193; --line:#40342C;
+  --choc:#D3A588; --caramel:#E6A95C; --cloud:#B6A7E0; --pear:#AAC56E; --prep:#A3B2BA;
+  --good:#7DC387; --bad:#EE8B79; --good-bg:#24372A; --bad-bg:#43271F; --shadow:rgba(0,0,0,.4); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:680px;margin:0 auto;padding-block:20px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--caramel);outline-offset:2px}
+
+header{display:flex;align-items:center;gap:14px}
+.titles{min-width:0}
+h1{font-family:var(--display);font-weight:600;font-size:1.65rem;line-height:1.05;margin:0;text-transform:lowercase;letter-spacing:-.01em;text-wrap:balance}
+.titles p{margin:3px 0 0;color:var(--ink-soft);font-size:.9rem}
+.titles b{color:var(--caramel)}
+
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--bg-2);padding:4px;border-radius:14px}
+.tabs button{border:0;background:transparent;padding:9px 4px;border-radius:10px;font-family:var(--display);font-weight:500;font-size:.98rem;text-transform:lowercase;color:var(--ink-soft)}
+.tabs button[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px var(--shadow)}
+.tabs .count{font-family:var(--body);font-size:.72rem;font-weight:800;background:var(--bad);color:var(--card);border-radius:99px;padding:1px 6px;margin-left:3px;vertical-align:2px}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:transparent;border-radius:99px;padding:5px 12px;font-size:.85rem;font-weight:700;text-transform:lowercase;color:var(--ink-soft);display:inline-flex;align-items:center;gap:6px}
+.chip .dot{width:9px;height:9px;border-radius:50%;background:var(--c,var(--ink-soft))}
+.chip[aria-pressed="true"]{border-color:var(--c,var(--ink));color:var(--ink);background:var(--card)}
+
+/* series color hooks */
+.s-chocolate{--c:var(--choc)} .s-caramel{--c:var(--caramel)} .s-cloud{--c:var(--cloud)} .s-pear{--c:var(--pear)} .s-prep{--c:var(--prep)}
+
+.card{background:var(--card);border-radius:22px;box-shadow:0 2px 0 var(--line),0 10px 28px var(--shadow);padding:22px 20px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:7px;background:var(--c,var(--line))}
+.flip{transition:transform .18s ease-in}
+.flip.turning{transform:rotateY(90deg)}
+@media (prefers-reduced-motion:reduce){.flip{transition:none}}
+
+.eyebrow{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--c,var(--ink-soft))}
+.front{min-height:260px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;padding-block:14px}
+.front h2{font-family:var(--display);font-weight:600;font-size:2.3rem;line-height:1.05;margin:0;text-wrap:balance}
+.front .sub{color:var(--ink-soft);font-size:1rem;margin:0}
+.front .hint{margin-top:auto;font-size:.85rem;color:var(--ink-soft)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:.78rem;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--bg-2);color:var(--ink-soft)}
+.pill.caf{background:var(--c);color:var(--card)}
+
+.back h3{font-family:var(--display);font-weight:600;font-size:1.45rem;margin:4px 0 12px;line-height:1.1}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:0 0 14px}
+.facts div{min-width:0}
+.facts dt{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.facts dd{margin:0;font-weight:700;font-size:.95rem}
+.facts .wide{grid-column:1/-1}
+@media (max-width:420px){.facts{grid-template-columns:1fr}}
+.steps-h{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin:14px 0 6px}
+ol.steps{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:3px}
+ol.steps li{padding-left:2px}
+ol.steps li::marker{font-weight:800;color:var(--c)}
+.tip{margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--bg-2);font-size:.92rem}
+.tip b{color:var(--c)}
+
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.btn{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-weight:800;font-size:.95rem}
+.btn.primary{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.btn.good{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.btn.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
+.pos{font-weight:800;color:var(--ink-soft);font-variant-numeric:tabular-nums;font-size:.9rem}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* quiz */
+.q-tag{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--bg-2);color:var(--c,var(--ink-soft))}
+.q-tag.err{background:var(--bad-bg);color:var(--bad)}
+.q{font-family:var(--display);font-weight:500;font-size:1.35rem;line-height:1.25;margin:12px 0 16px;text-wrap:balance}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;font-weight:700;display:flex;gap:10px;align-items:flex-start}
+.opt .k{flex:0 0 auto;width:24px;height:24px;border-radius:7px;background:var(--bg-2);display:grid;place-items:center;font-size:.8rem;color:var(--ink-soft)}
+.opt.right{border-color:var(--good);background:var(--good-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.why{margin-top:14px;padding:11px 13px;border-radius:12px;background:var(--bg-2);font-size:.95rem}
+.bar{height:6px;background:var(--bg-2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--caramel);border-radius:99px;transition:width .25s}
+
+/* build it */
+.built{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:b}
+.built li{counter-increment:b;display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:11px;background:var(--good-bg);font-weight:700;font-size:.95rem}
+.built li::before{content:counter(b);flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--good);color:var(--card);display:grid;place-items:center;font-size:.78rem;margin-top:1px}
+.built .empty{background:transparent;border:1.5px dashed var(--line);color:var(--ink-soft);font-weight:600}
+.built .empty::before{display:none}
+.pool{display:flex;flex-direction:column;gap:7px}
+.pool button{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:11px;padding:10px 12px;font-weight:700;font-size:.95rem}
+.pool button.shake{animation:shake .35s;border-color:var(--bad);background:var(--bad-bg)}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+@media (prefers-reduced-motion:reduce){.pool button.shake{animation:none}}
+.mode-toggle{display:flex;gap:6px;flex-wrap:wrap}
+
+.done{text-align:center;padding-block:26px}
+.done .big{font-family:var(--display);font-size:3rem;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.done p{color:var(--ink-soft);margin:8px 0 18px}
+.done .row{justify-content:center}
+.foot{font-size:.8rem;color:var(--ink-soft);text-align:center}
+.foot button{border:0;background:none;text-decoration:underline;color:var(--ink-soft);font-size:.8rem;padding:0}
+kbd{font-family:var(--body);font-size:.75rem;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+@media (hover:none){.kbd-hint{display:none}}
+</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <svg id="cup" width="54" height="66" viewBox="0 0 54 66" aria-hidden="true"></svg>
+    <div class="titles">
+      <h1>fall / winter '26<br>study mode</h1>
+      <p><b id="mastered">0</b> of <span id="total">0</span> locked in · BG8</p>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="cards">cards</button>
+    <button role="tab" data-tab="quiz">quiz</button>
+    <button role="tab" data-tab="build">build it</button>
+    <button role="tab" data-tab="review">review<span class="count" id="revCount" hidden></span></button>
+  </nav>
+
+  <div class="chips" id="chips"></div>
+
+  <main id="view"></main>
+
+  <p class="foot">progress saves on this device · <button id="reset" type="button">start over</button></p>
+</div>
+
+<script>
+/* ---------------- data (from the FW26 rollout guide, drink one-sheets, BOH prep sheets) ---------------- */
+const SERIES = {
+  chocolate:{label:"chocolate series"},
+  caramel:{label:"caramel series"},
+  cloud:{label:"tea + fruit clouds"},
+  prep:{label:"BOH prep"}
+};
+const ITEMS = [
+ {id:"fields", s:"chocolate", name:"Chocolate Fields", sub:"chocolate sauce + milk, layered", kind:"drink",
+  type:'Pour over, "topped off"', sizes:"16 oz iced · 24 oz iced", caf:false, sweet:"50% · ±25 ml", amt:"Choc sauce 100 ml (16) / 150 ml (24)",
+  top:"Nothing. Milk to the wash line", mods:"More/less sweet, ice only", allergens:"Chocolate", notes:"Chocolate milk",
+  iced:["1 scoop topping in the cup","Chocolate sauce: 100 ml (16 oz) / 150 ml (24 oz)","Ice: white scooper (16) / tan scooper (24)","Pour milk of choice over the ice to the wash line","Lid. Don't swirl, give it a shimmy","Remind the guest to mix before drinking"],
+  tip:"The only chocolate drink with <b>no espresso or matcha on top</b>, and it gets double the sauce of a mocha (100 ml vs 50 ml)."},
+ {id:"chocmatcha", s:"chocolate", name:"Chocolate Matcha", sub:"chocolate + milk + matcha on top", kind:"drink",
+  type:"Modified matcha latte · matcha layer", sizes:"16 oz iced · 24 oz iced · 16 oz hot", caf:true, sweet:"50% · ±25 ml", amt:"Choc sauce 50 ml (16) / 75 ml (24)",
+  top:"Matcha 50 ml (16) / 75 ml (24)", mods:"Milk only. Can swap matcha for espresso or hojicha", allergens:"None listed", notes:"Chocolate matcha Kit Kat",
+  iced:["1 scoop topping in the cup","Chocolate sauce: 50 ml (16 oz) / 75 ml (24 oz)","Ice: white scooper (16) / tan scooper (24)","Milk of choice to the second line","Top off with matcha: 50 ml (16) / 75 ml (24)","Lid. Don't swirl, give it a shimmy","Remind the guest to mix before drinking"],
+  hot:["1 scoop topping in the cup","Chocolate sauce: 50 ml","Hot matcha: 75 ml (2 flat tsp + 75 ml hot water)","Fill steam pitcher to bottom of spout, steam milk to 140–150°F","Pour into the cup and stir until mixed","Lid and serve"],
+  tip:"Matcha concentrate: <b>16 oz = 1 small heaping tsp + 50 ml hot water</b>. 24 oz and all hot = 2 flat tsp + 75 ml."},
+ {id:"mocha", s:"chocolate", name:"Mocha Latte", sub:"chocolate + milk + espresso on top", kind:"drink",
+  type:"Latte", sizes:"16 oz iced · 16 oz hot (no 24)", caf:true, sweet:"50% · ±25 ml", amt:"Choc sauce 50 ml",
+  top:"1 espresso shot", mods:"Choice of milk", allergens:"Chocolate", notes:"Sweet, chocolate, warm",
+  iced:["1 scoop topping in the cup","Chocolate sauce: 50 ml","Ice: white scooper","Milk of choice to the second line","Top off with an espresso shot","Lid. Don't swirl, give it a shimmy","Remind the guest to mix before drinking"],
+  hot:["1 scoop topping in the cup","Chocolate sauce: 50 ml","Espresso shot into the cup","Fill steam pitcher to bottom of spout, steam milk to 140–150°F","Pour into the cup and stir until mixed","Lid and serve"],
+  tip:"Mocha only comes in <b>16 oz</b>, iced or hot."},
+ {id:"caramelmatcha", s:"caramel", name:"Caramel Matcha", sub:"caramel + milk + matcha on top", kind:"drink",
+  type:"Modified matcha latte · matcha layer", sizes:"16 oz iced · 24 oz iced · 16 oz hot", caf:true, sweet:"50% · ±1 pump", amt:"Caramel 3 pumps / 45 ml (16) · 5 pumps / 75 ml (24)",
+  top:"Matcha 50 ml (16) / 75 ml (24)", mods:"Milk only. Can swap matcha for espresso or hojicha", allergens:"Dairy (in the caramel)", notes:"Caramel, smoky",
+  iced:["1 scoop topping in the cup","Caramel: 3 pumps (16 oz) / 5 pumps (24 oz)","Ice: white scooper (16) / tan scooper (24)","Milk of choice to the second line","Top off with matcha: 50 ml (16) / 75 ml (24)","Lid. Don't swirl, give it a shimmy","Remind the guest to mix before drinking"],
+  hot:["1 scoop topping in the cup","Caramel: 3 pumps","Hot matcha: 75 ml (2 flat tsp + 75 ml hot water)","Fill steam pitcher to bottom of spout, steam milk to 140–150°F","Pour into the cup and stir until mixed","Lid and serve"],
+  tip:"Same build as Chocolate Matcha. Swap the 50/75 ml chocolate for <b>3/5 pumps caramel</b>."},
+ {id:"kiss", s:"caramel", name:"Caramel Kiss", sub:"caramel + milk, nothing on top", kind:"drink",
+  type:"Basic layered drink", sizes:"16 oz iced · 24 oz iced · 16 oz hot", caf:false, sweet:"75% · ±1 pump", amt:"Caramel 3 pumps / 45 ml (16) · 5 pumps / 75 ml (24)",
+  top:"Nothing. Milk to the wash line", mods:"Milk only", allergens:"Dairy (in the caramel)", notes:"Caramel milk",
+  iced:["1 scoop topping in the cup","Caramel: 3 pumps (16 oz) / 5 pumps (24 oz)","Ice: white scooper (16) / tan scooper (24)","Milk of choice to the wash line","Lid. Don't swirl, give it a shimmy","Remind the guest to mix before drinking"],
+  hot:["1 scoop topping in the cup","Caramel: 3 pumps","Fill steam pitcher to bottom of spout, steam milk to 140–150°F","Pour into the cup and stir until mixed","Lid and serve"],
+  tip:"The no-caffeine caramel drink, and the <b>only FW26 drink set at 75% sweet</b>. Everything else is 50%."},
+ {id:"caramellatte", s:"caramel", name:"Caramel Latte", sub:"caramel + milk + espresso on top", kind:"drink",
+  type:"Modified latte · advanced layer", sizes:"16 oz iced · 16 oz hot (no 24 iced)", caf:true, sweet:"50% · ±1 pump", amt:"Caramel 3 pumps / 45 ml",
+  top:"1 espresso shot", mods:"Milk only", allergens:"Dairy (in the caramel)", notes:"Caramel, smoky",
+  iced:["1 scoop topping in the cup","Caramel: 3 pumps (45 ml)","Ice: white scooper","Milk of choice to the second line","Top off with an espresso shot","Lid. Don't swirl, give it a shimmy","Remind the guest to mix before drinking"],
+  hot:["1 scoop topping in the cup","Caramel: 3 pumps","Espresso shot into the cup","Fill steam pitcher to bottom of spout, steam milk to 140–150°F","Pour into the cup and stir until mixed","Lid and serve"],
+  tip:"<b>No 24 oz iced.</b> It would need 2 shots, and 2 shots counts as a quad shot."},
+ {id:"fog", s:"cloud", name:"London Fog", sub:"Earl Grey + vanilla cloud + lavender", kind:"drink",
+  type:"Shaken · BYO + cloud", sizes:"16 oz iced · 24 oz iced", caf:true, sweet:"Guest's choice · house syrup", amt:"Syrup at 100%: 4 pumps (16) / 6 pumps (24)",
+  top:"Vanilla cloud to the wash line (~50 / 75 ml), pinch of lavender", mods:"Syrup", allergens:"Dairy (cloud)", notes:"Vanilla, orange, Earl Grey",
+  iced:["Requested topping(s) in the cup","House syrup into the shaker (4 pumps at 100% for 16 oz / 6 for 24 oz)","Earl Grey to the tea line in the shaker","Scoop of ice into the shaker (white 16 / tan 24)","Shake 2–3 seconds","Pour into the cup to the matcha line","Vanilla cloud to the wash line (~50 / 75 ml, no need to measure)","Pinch of lavender flowers on top","Lid and hand to the guest"],
+  tip:"Syrup chart: 16 oz = <b>1 pump per 25%</b> (0/1/2/3/4). 24 oz = <b>1.5 pumps per 25%</b> (0/1.5/3/4.5/6)."},
+ {id:"pear", s:"cloud", name:"Pear Fresca", sub:"pear jasmine fresca + maple pumpkin spice cloud", kind:"drink",
+  type:"Pour over · BYO fresca + cloud", sizes:"16 oz iced · 24 oz iced", caf:true, sweet:"Set (no modifiers)", amt:"Pear jasmine fresca to the matcha line",
+  top:"Maple pumpkin spice cloud to the wash line (~50 / 75 ml)", mods:"None", allergens:"Dairy (cloud)", notes:"Pear, pumpkin spice, ice cream",
+  iced:["Requested topping(s) in the cup","Ice: white scooper (16) / tan scooper (24)","Pear jasmine fresca to the matcha (second) line","PSM cloud to the wash line (~50 / 75 ml)","Lid and hand to the guest"],
+  tip:"Has caffeine because the fresca base is <b>jasmine tea</b>. Poured, not shaken."},
+
+ {id:"vcloud", s:"prep", name:"Vanilla Cloud", sub:"for the London Fog", kind:"prep",
+  type:"BOH prep · Takeya", sizes:"Batch → 1 Takeya", caf:false, life:"5 days · shake before using", amt:"1 cup whole milk · ½ cup cane sugar · ½ tsp vanilla · 1 tsp salt · 4 cups (32 fl oz) cold heavy cream",
+  allergens:"Dairy", gear:"Vitamix or immersion blender",
+  iced:["Vitamix: 1 cup whole milk, ½ cup sugar, ½ tsp vanilla, 1 tsp salt","Blend on low 20–30 seconds","Slowly pour in 4 cups cold heavy cream","Lid off, blend on 1 for 30 seconds","Turn to 4, blend 2–2½ min until it looks like melted vanilla ice cream","Pour into a Takeya, label for 5 days"],
+  tip:"Whipped cream forming on the sides of the pitcher? <b>Stop right away</b> and stir it back together with a spatula. Store in the fridge at night."},
+ {id:"psmcloud", s:"prep", name:"Maple Pumpkin Spice Cloud", sub:"for the Pear Fresca", kind:"prep",
+  type:"BOH prep · Takeya", sizes:"Batch → 1 Takeya", caf:false, life:"5 days · shake before using", amt:"1 cup whole milk · ½ cup maple syrup (1883) · 1 tsp pumpkin spice · 1 tsp salt · 4 cups (32 fl oz) cold heavy cream",
+  allergens:"Dairy", gear:"Vitamix or immersion blender",
+  iced:["Vitamix: 1 cup whole milk, ½ cup maple syrup, 1 tsp pumpkin spice, 1 tsp salt","Blend on low 20–30 seconds","Slowly pour in 4 cups cold heavy cream","Lid off, blend on 1 for 30 seconds","Turn to 4, blend 2–2½ min until it looks like melted vanilla ice cream","Pour into a Takeya, label for 5 days"],
+  tip:"Same method as vanilla cloud. <b>Maple replaces the sugar</b>, pumpkin spice replaces the vanilla."},
+ {id:"chocsauce", s:"prep", name:"Chocolate Sauce", sub:"for Fields, Mocha, Choc Matcha", kind:"prep",
+  type:"BOH prep · Takeya", sizes:"Can half or double", caf:false, life:"7 days · shake before using", amt:"2 cups Torani dark chocolate sauce · 2 cups hot water · 1 tsp salt · ¼ tsp vanilla",
+  allergens:"None. Dairy free, vegan, GF", gear:"Vitamix, Takeya, teaspoon",
+  iced:["Vitamix: 2 cups Torani dark chocolate sauce + 2 cups hot water","Blend starting on 1, work up to 6 (watch for splashing)","Add 1 tsp salt and ¼ tsp vanilla","Blend until fully mixed","Store in a Takeya, up to 7 days"],
+  tip:"It separates, so <b>shake before using</b>. If it thickens, set it in warm water. Fridge at night."},
+ {id:"pearpuree", s:"prep", name:"Pear Puree", sub:"for the Pear Fresca", kind:"prep",
+  type:"BOH prep · cambro", sizes:"1 batch", caf:false, life:"7 days", amt:"500 g thawed pear puree · 3 cups water · 2.5 cups white sugar",
+  allergens:"None. GF, DF, vegan", gear:"Vitamix, scale, strainer, Takeya",
+  iced:["Set the Vitamix pitcher on the scale and tare it","Add 500 g thawed pear puree, 3 cups water, 2.5 cups sugar","Blend until fully mixed","Strain into a cambro","Label, use within 7 days"],
+  tip:"Weigh the puree <b>in the pitcher</b>. That's why you tare it first."},
+ {id:"sesame", s:"prep", name:"Black Sesame Puree", sub:"for the Black Sesame Latte (LTO)", kind:"prep",
+  type:"BOH prep · Takeya", sizes:"1 batch", caf:false, life:"5 days", amt:"3 cups hot water · 1 dose black sesame powder · 2 cups brown sugar",
+  allergens:"Sesame. GF, vegan", gear:"Vitamix, Takeya",
+  iced:["3 cups hot water into the Vitamix first","Add 1 dose black sesame powder + 2 cups brown sugar","Blend on 1, work up to 6, for 1–2 minutes","Pour into Takeyas, use within 5 days"],
+  tip:"<b>Water goes in first</b>. Brown sugar here, not white."},
+ {id:"earlgrey", s:"prep", name:"Earl Grey Tea", sub:"for the London Fog", kind:"prep",
+  type:"BOH prep · premium tea", sizes:"Makes 4 qt", caf:true, life:"5 days · taste before using", amt:"120 g Earl Grey · 10 cups hot water (185–200°F) · ice",
+  allergens:"None", gear:"2 cambros, large strainer, scale, timer",
+  iced:["Weigh 120 g Earl Grey into a 4 qt cambro","Add 10 cups hot water (185–200°F), start a 12 min timer, stir often","Weigh ice into the second cambro","Strain the tea into the ice cambro, press the leaves, stir","Label with brew date and used-by date","Refrigerate (it'll be lukewarm)"],
+  tip:"Black tea water: <b>185–200°F</b>. Green tea is cooler, 170–185°F."}
+];
+const BY = Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+
+/* quiz bank: [item id, question, answer, [wrong…], why, err?] */
+const BANK = [
+ ["fields","How much chocolate sauce goes in a 16 oz Chocolate Fields?","100 ml",["50 ml","75 ml","150 ml"],"16 oz = 100 ml, 24 oz = 150 ml."],
+ ["fields","How much chocolate sauce goes in a 24 oz Chocolate Fields?","150 ml",["75 ml","100 ml","200 ml"],"16 oz = 100 ml, 24 oz = 150 ml."],
+ ["fields","What goes on top of a Chocolate Fields?","Nothing. Milk goes to the wash line",["An espresso shot","Matcha concentrate","Vanilla cloud"],"Fields is just chocolate + milk, layered."],
+ ["fields","Guest wants a Chocolate Fields less sweet. What do you change?","25 ml less chocolate",["1 less pump of caramel","Half the milk","Add more ice"],"Chocolate drinks adjust by ±25 ml."],
+ ["fields","Spot the mistake in this iced Chocolate Fields build.","Milk to the second line, then an espresso shot",["100 ml chocolate sauce (16 oz)","White scooper of ice (16 oz)","Lid, don't swirl, shimmy"],"No espresso in Fields. Milk goes all the way to the wash line.",1],
+ ["mocha","What sizes can you make a Mocha Latte in?","16 oz iced and 16 oz hot only",["16 oz and 24 oz iced, 16 oz hot","24 oz iced only","Any size"],"Mocha is 16 oz only."],
+ ["mocha","How much chocolate sauce goes in a 16 oz Mocha?","50 ml",["25 ml","75 ml","100 ml"],"50 ml, half of a 16 oz Chocolate Fields."],
+ ["mocha","Iced Mocha: where does the milk go?","To the second line",["To the wash line","To the tea line","Fill the cup"],"Milk to the second line, then the espresso shot on top."],
+ ["mocha","Spot the mistake in this iced Mocha build.","Tan scooper of ice for a 24 oz",["50 ml chocolate sauce","Milk to the second line","Top off with an espresso shot"],"There's no 24 oz mocha.",1],
+ ["chocmatcha","How much matcha tops a 24 oz iced Chocolate Matcha?","75 ml (2 flat tsp + 75 ml hot water)",["50 ml (1 heaping tsp + 50 ml water)","100 ml","150 ml"],"16 oz = 50 ml, 24 oz = 75 ml."],
+ ["chocmatcha","How much matcha goes in a 16 oz HOT Chocolate Matcha?","75 ml (2 flat tsp + 75 ml hot water)",["50 ml (1 heaping tsp + 50 ml water)","25 ml","100 ml"],"All hot matcha drinks get 75 ml."],
+ ["chocmatcha","Guest wants a Chocolate Matcha without matcha. What can you swap in?","Espresso or hojicha",["Earl Grey","Cold brew","Nothing, no swaps allowed"],"The one-sheet allows espresso or hojicha."],
+ ["chocmatcha","Spot the mistake in this iced Chocolate Matcha build.","3 pumps caramel",["50 ml chocolate sauce (16 oz)","Milk to the second line","Top off with 50 ml matcha (16 oz)"],"That's Caramel Matcha. Chocolate Matcha gets 50/75 ml chocolate sauce.",1],
+ ["caramelmatcha","How much caramel goes in a 24 oz Caramel Matcha?","5 pumps (75 ml)",["3 pumps (45 ml)","4 pumps (60 ml)","6 pumps (90 ml)"],"16 oz = 3 pumps, 24 oz = 5 pumps."],
+ ["caramelmatcha","Which drink is described as caramel, smoky, with matcha on top?","Caramel Matcha",["Caramel Latte","Caramel Kiss","Chocolate Matcha"],"Caramel Latte is also caramel + smoky, but has espresso on top."],
+ ["kiss","What's the default sweetness of a Caramel Kiss?","75%",["50%","100%","25%"],"Kiss is the only FW26 drink set at 75%."],
+ ["kiss","Does a Caramel Kiss have caffeine?","No",["Yes, one espresso shot","Yes, matcha","Only the hot one"],"Kiss is just caramel + milk."],
+ ["kiss","Iced Caramel Kiss: where does the milk go?","To the wash line",["To the second line","To the tea line","Halfway"],"Nothing goes on top, so milk fills to the wash line."],
+ ["kiss","Spot the mistake in this iced Caramel Kiss build.","Top off with an espresso shot",["3 pumps caramel (16 oz)","Milk to the wash line","Lid, don't swirl, shimmy"],"No espresso. That would make it a Caramel Latte.",1],
+ ["caramellatte","A guest orders a 24 oz iced Caramel Latte. What do you do?","Let them know it only comes in 16 oz",["Make it with 5 pumps and one shot","Make it with 5 pumps and two shots","Use cold brew instead"],"A 24 oz would need 2 shots (a quad shot), so 16 oz only."],
+ ["caramellatte","3 pumps of caramel equals how many ml?","45 ml",["30 ml","50 ml","75 ml"],"1 pump = 15 ml. 3 pumps = 45 ml, 5 pumps = 75 ml."],
+ ["caramellatte","Guest wants a Caramel Latte sweeter. What do you change?","Add 1 pump of caramel",["Add 25 ml caramel","Add 2 pumps","Add house syrup"],"Caramel drinks adjust by ±1 pump."],
+ ["caramellatte","Hot Caramel Latte: what goes in the cup right after the caramel?","The espresso shot",["The steamed milk","Ice","Matcha"],"Topping, caramel, espresso, then steamed milk."],
+ ["fog","What's the garnish on a London Fog?","A pinch of lavender flowers",["Cinnamon","Pumpkin spice","Orange zest"],"Lavender on top of the vanilla cloud."],
+ ["fog","Which cloud goes on the London Fog?","Vanilla cloud",["Maple pumpkin spice cloud","Chocolate cloud","Earl Grey cloud"],"Vanilla for the Fog. PSM cloud is for the Pear Fresca."],
+ ["fog","How long do you shake a London Fog?","2–3 seconds",["5–6 seconds","10 seconds","Don't shake it"],"Quick shake, 2–3 seconds."],
+ ["fog","16 oz London Fog at 50% sweet. How many pumps of syrup?","2 pumps",["1 pump","3 pumps","4 pumps"],"16 oz is 1 pump per 25%."],
+ ["fog","24 oz London Fog at 75% sweet. How many pumps of syrup?","4.5 pumps",["3 pumps","4 pumps","6 pumps"],"24 oz is 1.5 pumps per 25%."],
+ ["fog","After shaking, how far do you pour into the cup before the cloud?","To the matcha line",["To the wash line","To the tea line","To the top"],"Tea to the matcha line, cloud to the wash line."],
+ ["fog","Spot the mistake in this London Fog build.","Pour the cloud to the second line",["Earl Grey to the tea line in the shaker","Shake 2–3 seconds","Pinch of lavender on top"],"Tea goes to the matcha (second) line. The cloud goes to the wash line.",1],
+ ["pear","What's the base of the Pear Fresca?","Pear jasmine fresca",["Pear + Earl Grey","Pear + oolong","Pear puree + milk"],"Pear puree with jasmine tea."],
+ ["pear","Does the Pear Fresca have caffeine?","Yes, from the jasmine tea",["No","Only with espresso added","Only the 24 oz"],"The fresca base is jasmine tea."],
+ ["pear","Which cloud tops the Pear Fresca?","Maple pumpkin spice cloud",["Vanilla cloud","Caramel cloud","No cloud"],"PSM = pumpkin spice maple."],
+ ["pear","About how much cloud goes on a 24 oz Pear Fresca?","About 75 ml, poured to the wash line",["About 50 ml","About 150 ml","Measure exactly 100 ml"],"16 oz ≈ 50 ml, 24 oz ≈ 75 ml. No need to measure."],
+ ["pear","Spot the mistake in this Pear Fresca build.","Shake with ice for 2–3 seconds",["Ice with the white scooper (16 oz)","Fresca to the matcha line","PSM cloud to the wash line"],"Pear Fresca is poured over, not shaken.",1],
+ ["kiss","Which FW26 drink has NO caffeine?","Caramel Kiss",["Mocha Latte","Caramel Matcha","London Fog"],"Caramel Kiss and Chocolate Fields are the two caffeine-free drinks."],
+ ["fields","Which FW26 drink has NO caffeine?","Chocolate Fields",["Chocolate Matcha","Pear Fresca","Caramel Latte"],"Chocolate Fields and Caramel Kiss are the two caffeine-free drinks."],
+ ["mocha","Hot drinks: what temperature do you steam milk to?","140–150°F",["120–130°F","160–170°F","180°F"],"Fill to the bottom of the spout, steam to 140–150°F."],
+ ["chocmatcha","You just lidded a layered drink. What now?","Don't swirl. Shimmy it and remind the guest to mix",["Swirl it to mix","Shake it","Stir with a spoon"],"Keep the layers clean for the guest."],
+ ["caramelmatcha","Which ice scooper for a 24 oz?","Tan scooper",["White scooper","Two white scoops","Fill to the top"],"White = 16 oz, tan = 24 oz."],
+ ["vcloud","How long is vanilla cloud good for?","5 days",["3 days","7 days","10 days"],"Both clouds are labeled for 5 days."],
+ ["vcloud","Whipped cream starts forming on the sides of the Vitamix. What do you do?","Stop and stir it back together with a spatula",["Keep blending","Add more milk","Toss the batch"],"Stop immediately so it doesn't overwhip."],
+ ["vcloud","How much heavy cream goes in one batch of cloud?","4 cups (32 fl oz)",["2 cups","1 cup","8 cups"],"4 cups cold heavy cream, poured in slowly."],
+ ["vcloud","Spot the mistake in this cloud prep.","Dump all the cream in and blend on high right away",["Blend the milk/sugar/salt base on low first","Pour the cream in slowly","Blend on 1 for 30 sec, then 4"],"Cream goes in slowly, then blend on 1 before turning to 4.",1],
+ ["psmcloud","What sweetens the maple pumpkin spice cloud?","½ cup maple syrup",["½ cup cane sugar","2 cups brown sugar","Caramel sauce"],"Maple replaces the sugar from the vanilla cloud."],
+ ["chocsauce","How long is chocolate sauce good for?","7 days",["3 days","5 days","14 days"],"Chocolate sauce and pear puree: 7 days. Clouds and black sesame: 5 days."],
+ ["chocsauce","Chocolate sauce got thick. How do you fix it?","Set it in warm water",["Add more water","Microwave it","Re-blend with sugar"],"Warm water bath, then shake."],
+ ["chocsauce","Which sauce contains dairy?","Caramel sauce",["Chocolate sauce","Pear puree","Black sesame puree"],"The chocolate sauce is dairy free. The Torani caramel has cream and butter."],
+ ["pearpuree","How much thawed pear puree goes in one batch?","500 g",["250 g","1 kg","2 cups"],"500 g puree, 3 cups water, 2.5 cups sugar."],
+ ["pearpuree","What's the last step before labeling pear puree?","Strain it into a cambro",["Add heavy cream","Steep 12 minutes","Add salt"],"Blend, strain, label. Use within 7 days."],
+ ["sesame","Black sesame puree: what goes in the Vitamix first?","3 cups hot water",["Black sesame powder","Brown sugar","Milk"],"Water first, then powder and sugar."],
+ ["sesame","Which sugar goes in black sesame puree?","2 cups brown sugar",["2.5 cups white sugar","½ cup maple syrup","None"],"Brown sugar for sesame. White sugar is for pear."],
+ ["earlgrey","How much Earl Grey for one brew?","120 g",["60 g","90 g","200 g"],"120 g into a 4 qt cambro."],
+ ["earlgrey","How long does Earl Grey steep?","12 minutes",["5 minutes","8 minutes","20 minutes"],"12 minutes, stirring often."],
+ ["earlgrey","What water temp for Earl Grey (a black tea)?","185–200°F",["170–185°F","140–150°F","212°F, boiling"],"Black, oolong and herbal: 185–200°F. Green: 170–185°F."]
+];
+
+/* ---------------- state ---------------- */
+const KEY="bg-fw26-study-v1";
+let S={tab:"cards",filter:"all",got:[],learn:[]};
+try{const raw=localStorage.getItem(KEY);if(raw)Object.assign(S,JSON.parse(raw));}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const setHas=(arr,id)=>arr.includes(id);
+function markGot(id){S.got=[...new Set([...S.got,id])];S.learn=S.learn.filter(x=>x!==id);save();renderTop();}
+function markLearn(id){S.learn=[...new Set([...S.learn,id])];S.got=S.got.filter(x=>x!==id);save();renderTop();}
+
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pool=()=>ITEMS.filter(i=>S.filter==="all"?i.kind==="drink":i.s===S.filter);
+const $=s=>document.querySelector(s);
+
+/* ---------------- header cup ---------------- */
+function drawCup(frac){
+  const pearls=Math.round(frac*14);
+  const spots=[[14,52],[22,54],[30,53],[38,52],[18,46],[26,47],[34,46],[13,40],[21,41],[29,40],[37,41],[17,34],[25,35],[33,34]];
+  let p="";for(let i=0;i<pearls;i++)p+=`<circle cx="${spots[i][0]}" cy="${spots[i][1]}" r="3.4" fill="var(--choc)"/>`;
+  $("#cup").innerHTML=`<rect x="31" y="1" width="4" height="16" rx="2" fill="var(--caramel)" transform="rotate(14 33 9)"/>
+   <path d="M5 14 H49 L44 61 Q43.5 64 40 64 H14 Q10.5 64 10 61 Z" fill="var(--card)" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/>
+   <path d="M7.5 26 H46.5 L44 59 Q43.6 61.5 40.5 61.5 H13.5 Q10.4 61.5 10 59 Z" fill="var(--caramel)" opacity=".28"/>
+   ${p}<rect x="3" y="10" width="48" height="6" rx="3" fill="var(--card)" stroke="var(--ink)" stroke-width="2.2"/>`;
+}
+function renderTop(){
+  const total=ITEMS.length;
+  $("#total").textContent=total;$("#mastered").textContent=S.got.length;
+  drawCup(S.got.length/total);
+  const rc=$("#revCount");rc.hidden=!S.learn.length;rc.textContent=S.learn.length;
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===S.tab));
+  const chips=[["all","all drinks",""],["chocolate","chocolate","s-chocolate"],["caramel","caramel","s-caramel"],["cloud","tea + fruit","s-cloud"],["prep","BOH prep","s-prep"]];
+  $("#chips").innerHTML=chips.map(([k,l,c])=>`<button class="chip ${c}" data-f="${k}" aria-pressed="${S.filter===k}">${c?'<span class="dot"></span>':""}${l}</button>`).join("");
+  $("#chips").hidden=S.tab==="review";
+}
+
+/* ---------------- card rendering ---------------- */
+function frontHTML(it){
+  const pills=it.kind==="drink"
+    ?`<span class="pill ${it.caf?"caf":""}">${it.caf?"caffeine":"no caffeine"}</span><span class="pill">${esc(it.sizes)}</span>`
+    :`<span class="pill">${esc(it.life)}</span>`;
+  return `<div class="front"><span class="eyebrow">${SERIES[it.s].label}</span><h2>${esc(it.name)}</h2><p class="sub">${esc(it.sub)}</p><div class="pills">${pills}</div><span class="hint">tap to flip <span class="kbd-hint">· <kbd>space</kbd></span></span></div>`;
+}
+function backHTML(it){
+  const f=it.kind==="drink"
+   ?[["Build",it.type],["Caffeine",it.caf?"Yes":"No"],["Sizes",it.sizes,1],["Sweetness",it.sweet],["Modifiers",it.mods],["Amounts",it.amt,1],["On top",it.top,1],["Tastes like",it.notes],["Allergens",it.allergens]]
+   :[["Where",it.type],["Shelf life",it.life],["Ingredients",it.amt,1],["Equipment",it.gear],["Allergens",it.allergens]];
+  const steps=(t,arr)=>arr?`<p class="steps-h">${t}</p><ol class="steps">${arr.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`:"";
+  return `<div class="back"><span class="eyebrow">${SERIES[it.s].label}</span><h3>${esc(it.name)}</h3>
+   <dl class="facts">${f.map(([k,v,w])=>`<div class="${w?"wide":""}"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+   ${steps(it.kind==="drink"?"iced build":"steps",it.iced)}${steps("hot build",it.hot)}
+   <div class="tip">${it.tip}</div></div>`;
+}
+
+/* ---------------- flashcards (cards + review) ---------------- */
+let deck=[],idx=0,flipped=false,deckKey="";
+function ensureDeck(review){
+  const ids=review?S.learn.slice():pool().map(i=>i.id);
+  const k=(review?"r:":"c:")+S.filter+":"+ids.join(",");
+  if(k!==deckKey){deck=ids;idx=0;flipped=false;deckKey=k;}
+  if(idx>=deck.length)idx=Math.max(0,deck.length-1);
+}
+function renderCards(review){
+  ensureDeck(review);
+  const v=$("#view");
+  if(!deck.length){
+    v.innerHTML=`<div class="card done"><div class="big">✓</div><p>${review?"Nothing to review. Cards you mark “still learning” or miss on a quiz land here.":"No cards in this filter."}</p><div class="row"><button class="btn primary" data-go="quiz">take a quiz</button></div></div>`;return;
+  }
+  const it=BY[deck[idx]];
+  v.innerHTML=`<div style="display:flex;flex-direction:column;gap:12px">
+   <div class="card flip s-${it.s}" id="fc" role="button" tabindex="0" aria-label="flip card">${flipped?backHTML(it):frontHTML(it)}</div>
+   ${flipped?`<div class="grade"><button class="btn bad" data-g="learn">still learning</button><button class="btn good" data-g="got">got it ✓</button></div>`:""}
+   <div class="row"><button class="btn" data-nav="-1" ${idx?"":"disabled"}>← back</button>
+    <span class="pos">${idx+1} / ${deck.length}${setHas(S.got,it.id)?" · ✓":""}</span>
+    <div style="display:flex;gap:8px"><button class="btn" data-nav="shuffle">shuffle</button><button class="btn" data-nav="1" ${idx<deck.length-1?"":"disabled"}>next →</button></div></div></div>`;
+}
+function flip(){
+  const el=$("#fc");if(!el)return;
+  el.classList.add("turning");
+  setTimeout(()=>{flipped=!flipped;render();const n=$("#fc");n.classList.add("turning");requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.remove("turning")));},180);
+}
+
+/* ---------------- quiz ---------------- */
+let Q=null;
+function newQuiz(fromMisses){
+  let bank;
+  if(fromMisses&&Q&&Q.missed.length)bank=Q.missed;
+  else{
+    const ids=new Set(pool().map(i=>i.id));
+    bank=shuffle(BANK.filter(b=>ids.has(b[0]))).slice(0,10);
+  }
+  Q={qs:bank.map(b=>({b,opts:shuffle([b[2],...b[3]])})),i:0,score:0,picked:null,missed:[]};
+}
+function renderQuiz(){
+  if(!Q)newQuiz();
+  const v=$("#view");
+  if(Q.i>=Q.qs.length){
+    const n=Q.qs.length;
+    v.innerHTML=`<div class="card done"><div class="big">${Q.score}/${n}</div><p>${Q.score===n?"Clean sweep.":Q.missed.length+" missed. Those drinks are in your review pile."}</p>
+     <div class="row">${Q.missed.length?`<button class="btn" data-q="misses">redo the misses</button>`:""}<button class="btn primary" data-q="new">new quiz</button></div></div>`;return;
+  }
+  const {b,opts}=Q.qs[Q.i];const it=BY[b[0]];const ans=Q.picked!==null;
+  v.innerHTML=`<div style="display:flex;flex-direction:column;gap:12px">
+   <div class="bar"><i style="width:${Q.i/Q.qs.length*100}%"></i></div>
+   <div class="card s-${it.s}">
+    <span class="q-tag ${b[5]?"err":""}">${b[5]?"spot the mistake":esc(it.name)}</span>
+    <p class="q">${esc(b[1])}</p>
+    <div class="opts">${opts.map((o,k)=>{let c="";if(ans){if(o===b[2])c="right";else if(k===Q.picked)c="wrong";}
+      return `<button class="opt ${c}" data-o="${k}" ${ans?"disabled":""}><span class="k">${"ABCD"[k]}</span><span>${esc(o)}</span></button>`;}).join("")}</div>
+    ${ans?`<div class="why"><b>${opts[Q.picked]===b[2]?"Yep.":"Not quite."}</b> ${esc(b[4])}</div>`:""}
+   </div>
+   <div class="row"><span class="pos">question ${Q.i+1} of ${Q.qs.length} · ${Q.score} right</span>${ans?`<button class="btn primary" data-q="next">next →</button>`:""}</div></div>`;
+}
+function pick(k){
+  if(Q.picked!==null)return;
+  Q.picked=k;const {b,opts}=Q.qs[Q.i];
+  if(opts[k]===b[2])Q.score++;else{Q.missed.push(b);markLearn(b[0]);}
+  render();
+}
+
+/* ---------------- build it ---------------- */
+let B=null;
+function newBuild(){
+  const rounds=[];
+  pool().forEach(it=>{rounds.push({it,which:it.kind==="drink"?"iced":"prep",steps:it.iced});if(it.hot)rounds.push({it,which:"hot",steps:it.hot});});
+  let r=shuffle(rounds)[0];
+  if(B&&rounds.length>1)while(r.it.id===B.it.id&&r.which===B.which)r=shuffle(rounds)[0];
+  B={...r,done:0,miss:0,order:shuffle(r.steps.map((s,i)=>i)),shake:null};
+}
+function renderBuild(){
+  if(!B||!pool().some(i=>i.id===B.it.id))newBuild();
+  const v=$("#view"),it=B.it,n=B.steps.length,fin=B.done>=n;
+  const built=B.steps.slice(0,B.done).map(s=>`<li>${esc(s)}</li>`).join("")||`<li class="empty">Tap the first step below.</li>`;
+  const left=B.order.filter(i=>i>=B.done);
+  v.innerHTML=`<div style="display:flex;flex-direction:column;gap:12px"><div class="card s-${it.s}">
+    <span class="eyebrow">put the steps in order · ${B.which==="prep"?"prep":B.which}</span>
+    <h3 style="font-family:var(--display);font-weight:600;font-size:1.5rem;margin:4px 0 14px">${esc(it.name)}</h3>
+    <ol class="built">${built}</ol>
+    ${fin?`<div class="why"><b>${B.miss?B.miss+" wrong tap"+(B.miss>1?"s":"")+".":"Perfect build."}</b> ${it.tip}</div>`:
+     `<div class="pool">${left.map(i=>`<button data-step="${i}" class="${B.shake===i?"shake":""}">${esc(B.steps[i])}</button>`).join("")}</div>`}
+  </div>
+  <div class="row"><span class="pos">${B.done} / ${n} steps · ${B.miss} wrong</span><button class="btn ${fin?"primary":""}" data-b="next">${fin?"next build →":"skip"}</button></div></div>`;
+  B.shake=null;
+}
+function tapStep(i){
+  if(i===B.done){B.done++;if(B.done>=B.steps.length){B.miss?markLearn(B.it.id):null;}}
+  else{B.miss++;B.shake=i;}
+  render();
+}
+
+/* ---------------- router ---------------- */
+function render(){
+  renderTop();
+  if(S.tab==="cards")renderCards(false);
+  else if(S.tab==="review")renderCards(true);
+  else if(S.tab==="quiz")renderQuiz();
+  else renderBuild();
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button,[data-tab],#fc");if(!t)return;
+  if(t.dataset.tab||t.dataset.go){S.tab=t.dataset.tab||t.dataset.go;flipped=false;save();render();window.scrollTo(0,0);return;}
+  if(t.dataset.f){S.filter=t.dataset.f;save();Q=null;B=null;render();return;}
+  if(t.id==="fc"){flip();return;}
+  if(t.dataset.nav){if(t.dataset.nav==="shuffle"){deck=shuffle(deck);idx=0;}else idx=Math.max(0,Math.min(deck.length-1,idx+ +t.dataset.nav));flipped=false;render();return;}
+  if(t.dataset.g){const id=deck[idx];t.dataset.g==="got"?markGot(id):markLearn(id);
+    if(S.tab==="review"){deckKey="";flipped=false;render();return;}
+    if(idx<deck.length-1)idx++;flipped=false;render();return;}
+  if(t.dataset.o!==undefined){pick(+t.dataset.o);return;}
+  if(t.dataset.q){if(t.dataset.q==="next"){Q.i++;Q.picked=null;}else newQuiz(t.dataset.q==="misses");render();return;}
+  if(t.dataset.step!==undefined){tapStep(+t.dataset.step);return;}
+  if(t.dataset.b){newBuild();render();return;}
+  if(t.id==="reset"){
+    if(t.dataset.armed){S.got=[];S.learn=[];save();deckKey="";t.textContent="start over";delete t.dataset.armed;render();}
+    else{t.dataset.armed="1";t.textContent="tap again to clear progress";setTimeout(()=>{if(t.dataset.armed){delete t.dataset.armed;t.textContent="start over";}},3000);}
+  }
+});
+document.addEventListener("keydown",e=>{
+  if(S.tab==="cards"||S.tab==="review"){
+    if(e.key===" "||e.key==="Enter"){if(document.activeElement&&document.activeElement.tagName==="BUTTON"&&e.key==="Enter")return;e.preventDefault();flip();}
+    else if(e.key==="ArrowRight"&&idx<deck.length-1){idx++;flipped=false;render();}
+    else if(e.key==="ArrowLeft"&&idx>0){idx--;flipped=false;render();}
+  }else if(S.tab==="quiz"&&Q){
+    const k="1234".indexOf(e.key);if(k>-1&&Q.picked===null&&Q.i<Q.qs.length)pick(k);
+    else if((e.key==="Enter"||e.key==="ArrowRight")&&Q.picked!==null){Q.i++;Q.picked=null;render();}
+  }
+});
+render();
+</script>
+
+</body>
+</html>
